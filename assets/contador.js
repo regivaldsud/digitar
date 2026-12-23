@@ -60,13 +60,24 @@
   var visitante = guardado(localStorage, "digitar.visitante");
   var sessao = guardado(sessionStorage, "digitar.sessao");
 
+  /* Disjuntor: se a API falhar (fora do ar, cota do dia esgotada, 429 por ataque), o contador pausa por
+     10 minutos neste navegador. Nunca insiste, nunca atrasa a página: um ataque ao contador não custa nada
+     a quem está estudando. */
+  var PAUSA = "digitar.contador.pausa", falhas = 0;
+  function pausado() { try { return Date.now() < +(sessionStorage.getItem(PAUSA) || 0); } catch { return false; } }
+  function falhou() {
+    if (++falhas < 2) return;
+    try { sessionStorage.setItem(PAUSA, String(Date.now() + 10 * 60 * 1000)); } catch {}
+  }
   function enviar(eventos, usarBeacon) {
+    if (pausado()) return;
     var corpo = JSON.stringify(eventos);
     if (usarBeacon && navigator.sendBeacon) {
       try { if (navigator.sendBeacon(URL_EVENTO, new Blob([corpo], { type: "text/plain" }))) return; } catch {}
     }
     try {
-      fetch(URL_EVENTO, { method: "POST", body: corpo, headers: { "Content-Type": "text/plain" }, keepalive: true, mode: "cors" }).catch(function () {});
+      fetch(URL_EVENTO, { method: "POST", body: corpo, headers: { "Content-Type": "text/plain" }, keepalive: true, mode: "cors" })
+        .then(function (r) { if (r.ok) falhas = 0; else falhou(); }, falhou);
     } catch {}
   }
   function evento(tipo, extra) {
