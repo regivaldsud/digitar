@@ -373,19 +373,19 @@ kbd {
 @media (max-width: 620px) { .recurso, .recurso.largo { grid-column: span 12; } }
 
 /* trilha de níveis (sequência real) */
-.degraus { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem; align-items: end; }
+.degraus { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 0.4rem; align-items: end; }
 .degraus li { margin: 0; }
 .degrau {
   display: flex; flex-direction: column; justify-content: flex-end;
-  border-radius: 12px 12px 4px 4px; padding: 0.75rem 0.7rem;
+  border-radius: 12px 12px 4px 4px; padding: 0.75rem 0.55rem;
   background: var(--azul-tinta); border-bottom: 4px solid var(--azul);
   min-height: calc(4.5rem + var(--n) * 1.6rem);
 }
-.degrau b { font-size: var(--t-1); line-height: 1.2; }
-.degrau span { font-size: var(--t-0); color: var(--suave); font-family: var(--mono); }
+.degrau b { font-size: 0.95rem; line-height: 1.2; }
+.degrau span { font-size: 0.78rem; color: var(--suave); font-family: var(--mono); }
 .degrau .num { font-family: var(--mono); font-size: var(--t-0); color: var(--suave); }
 .degraus li:last-child .degrau { background: var(--ambar-tinta); border-bottom-color: var(--ambar); }
-@media (max-width: 760px) {
+@media (max-width: 1080px) {
   .degraus { grid-template-columns: 1fr; }
   .degrau { min-height: 0; flex-direction: row; align-items: baseline; gap: 0.75rem; border-radius: 10px; border-bottom: 0; border-left: 4px solid var(--azul); margin-left: calc(var(--n) * 0.6rem); }
   .degraus li:last-child .degrau { border-left-color: var(--ambar); }

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Prévia</title>
+<style id="estilo"></style>
+</head>
+<body>
+<script>
+// Roda o aplicativo do aluno isolado do DIGITAR: a página que abre este quadro não lhe dá acesso a nada.
+{
+  const estilo = document.getElementById("estilo"), eu = document.currentScript;
+  let rodou = false;
+  addEventListener("message", e => {
+    if (e.source !== parent) return;
+    // depois que um JavaScript rodou, só uma página nova apaga o que ele deixou. Quem recarrega é o DIGITAR:
+    // isolado, este quadro iria sem a entrada da pessoa e receberia a tela de login da rede
+    if (rodou) return parent.postMessage({ usada: true }, "*");
+    const { html, css, js } = e.data;
+    estilo.textContent = css;
+    document.body.innerHTML = html;
+    if (js) {
+      rodou = true;
+      const s = document.createElement("script");
+      s.textContent = js;
+      document.body.append(s);
+    }
+  });
+  addEventListener("error", e => parent.postMessage({ erro: e.message + (e.lineno ? " (linha " + e.lineno + ")" : "") }, "*"));
+  addEventListener("submit", e => e.preventDefault());
+  eu.remove();
+  parent.postMessage({ pronta: true }, "*");
+}
+</script>
+</body>
+</html>
